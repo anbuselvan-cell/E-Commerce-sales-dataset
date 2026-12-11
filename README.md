@@ -89,3 +89,5 @@ The API is configured for local development on `127.0.0.1` with debug mode disab
 - [Final analysis report](reports/data_analysis_report.md)
 - [Visualization insights](reports/visualization_insights.md)
 - [Business recommendations](reports/business_recommendations.md)
+# E-Commerce-sales-dataset
+E-Commerce Sales Dataset for data analysis, statistical operations, and visualization.
