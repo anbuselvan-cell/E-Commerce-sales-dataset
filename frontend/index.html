@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive analysis of e-commerce sales data">
+  <title>E-Commerce Sales Analytics</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="E-Commerce Analytics home">
+        <span class="brand-mark">E</span>
+        <span>
+          <strong>Commerce</strong>
+          <small>Sales intelligence</small>
+        </span>
+      </a>
+      <nav class="side-nav" aria-label="Dashboard sections">
+        <a href="#overview" class="active"><span>01</span> Overview</a>
+        <a href="#revenue"><span>02</span> Revenue</a>
+        <a href="#products"><span>03</span> Products</a>
+        <a href="#regions"><span>04</span> Regions</a>
+        <a href="#customers"><span>05</span> Customers</a>
+        <a href="#payments"><span>06</span> Payments</a>
+        <a href="#discounts"><span>07</span> Discounts</a>
+        <a href="#delivery"><span>08</span> Delivery</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <span>Connected to local sales data</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">BUSINESS INTELLIGENCE / E-COMMERCE</p>
+          <h1>Sales overview</h1>
+          <p class="subheading">Explore revenue, customers, and delivery performance.</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="live-indicator"></span>
+          <span id="lastUpdated">Loading dataset</span>
+        </div>
+      </header>
+
+      <section class="filter-panel" aria-label="Dashboard filters">
+        <div class="filter-heading">
+          <div>
+            <p class="eyebrow">REFINE YOUR VIEW</p>
+            <h2>Filters</h2>
+          </div>
+          <button id="resetFilters" class="button button-quiet" type="button">Reset</button>
+        </div>
+        <div class="filter-controls">
+          <label>
+            <span>From date</span>
+            <input id="startDate" type="date">
+          </label>
+          <label>
+            <span>To date</span>
+            <input id="endDate" type="date">
+          </label>
+          <label>
+            <span>Region</span>
+            <select id="regionFilter">
+              <option value="">All regions</option>
+            </select>
+          </label>
+          <label>
+            <span>Product category</span>
+            <select id="categoryFilter">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <button id="applyFilters" class="button button-primary" type="button">Apply filters</button>
+        </div>
+        <p id="filterError" class="error-message" role="alert" hidden></p>
+      </section>
+
+      <div id="futureDateNotice" class="notice notice-warning" role="status" hidden></div>
+
+      <section id="overview" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">AT A GLANCE</p>
+            <h2>Performance indicators</h2>
+          </div>
+          <span class="section-caption">Values update with the selected filters</span>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-accent">
+            <span class="kpi-label">Total revenue</span>
+            <strong id="kpiRevenue" class="kpi-value">—</strong>
+            <span class="kpi-footnote">Unspecified dataset units</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Total orders</span>
+            <strong id="kpiOrders" class="kpi-value">—</strong>
+            <span class="kpi-footnote">Distinct order IDs</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Total customers</span>
+            <strong id="kpiCustomers" class="kpi-value">—</strong>
+            <span class="kpi-footnote">Distinct customer IDs</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Average order value</span>
+            <strong id="kpiAov" class="kpi-value">—</strong>
+            <span class="kpi-footnote">Unspecified dataset units</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Average customer rating</span>
+            <strong id="kpiRating" class="kpi-value">—</strong>
+            <span class="kpi-footnote">Observed rating scale: 1 to 5</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="revenue" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SALES OVERVIEW</p>
+            <h2>Revenue over time</h2>
+          </div>
+          <span class="section-caption">Past and future-dated rows are shown separately</span>
+        </div>
+        <article class="chart-card chart-card-wide">
+          <div class="chart-heading">
+            <h3>Monthly recorded revenue</h3>
+            <span class="chart-subtitle">Revenue values are not currency-labelled in the source</span>
+          </div>
+          <div class="chart-wrap chart-wrap-tall">
+            <canvas id="salesTrendChart" aria-label="Monthly revenue chart"></canvas>
+          </div>
+        </article>
+        <div class="chart-grid chart-grid-two">
+          <article id="products" class="chart-card">
+            <div class="chart-heading">
+              <h3>Revenue by product category</h3>
+              <span class="chart-subtitle">Total recorded revenue</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="categoryChart" aria-label="Revenue by product category chart"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-heading">
+              <h3>Revenue distribution</h3>
+              <span class="chart-subtitle">Order-level recorded values</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="revenueHistogramChart" aria-label="Revenue histogram"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="regions" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WHERE SALES HAPPEN</p>
+            <h2>Regional performance</h2>
+          </div>
+        </div>
+        <article class="chart-card">
+          <div class="chart-heading">
+            <h3>Recorded revenue by region</h3>
+            <span class="chart-subtitle">Region labels are supplied as generic names</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="regionChart" aria-label="Revenue by region chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section id="customers" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER ACTIVITY</p>
+            <h2>Purchasing patterns</h2>
+          </div>
+          <span id="repeatCustomerSummary" class="section-caption"></span>
+        </div>
+        <article class="chart-card">
+          <div class="chart-heading">
+            <h3>Orders per customer ID</h3>
+            <span class="chart-subtitle">Customer counts grouped by order frequency</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="customerFrequencyChart" aria-label="Customer order frequency chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section id="payments" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">HOW CUSTOMERS PAY</p>
+            <h2>Payment mix</h2>
+          </div>
+        </div>
+        <article class="chart-card chart-card-compact">
+          <div class="chart-heading">
+            <h3>Order share by payment method</h3>
+            <span class="chart-subtitle">Share of distinct order IDs</span>
+          </div>
+          <div class="chart-wrap chart-wrap-doughnut">
+            <canvas id="paymentChart" aria-label="Payment method doughnut chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section id="discounts" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PROMOTION SIGNALS</p>
+            <h2>Discount analysis</h2>
+          </div>
+          <span class="section-caption">Bands use the raw discount values; units are unconfirmed</span>
+        </div>
+        <article class="chart-card">
+          <div class="chart-heading">
+            <h3>Average recorded revenue by discount band</h3>
+            <span class="chart-subtitle">Descriptive comparison only; not a causal effect</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="discountChart" aria-label="Revenue by discount band chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section id="delivery" class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER EXPERIENCE</p>
+            <h2>Delivery performance</h2>
+          </div>
+          <span id="deliveryCorrelation" class="section-caption"></span>
+        </div>
+        <div class="chart-grid chart-grid-two">
+          <article class="chart-card">
+            <div class="chart-heading">
+              <h3>Delivery duration and rating by region</h3>
+              <span class="chart-subtitle">Average values</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="deliveryRegionChart" aria-label="Delivery and rating by region"></canvas>
+            </div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-heading">
+              <h3>Delivery days vs. customer rating</h3>
+              <span class="chart-subtitle">Each point represents an order record</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="deliveryScatterChart" aria-label="Delivery duration versus rating scatter chart"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>Data source: processed e-commerce sales dataset</span>
+        <span>Currency and revenue definition not supplied</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
